@@ -1,4 +1,7 @@
-package dev.bukreev.altsolve
+package dev.bukreev.altsolve.afa
+
+import dev.bukreev.altsolve.BoolFormula
+import dev.bukreev.altsolve.reg.toERegexp
 
 class AFABuilder(val alphabet: Set<Char>) {
     private val states = mutableSetOf<Vertex>()

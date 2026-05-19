@@ -1,5 +1,6 @@
 package dev.bukreev.altsolve
 
+import dev.bukreev.altsolve.reg.ERegexp
 import kotlin.toString
 
 sealed class BoolFormula<T> {

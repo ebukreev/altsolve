@@ -1,5 +1,6 @@
-package dev.bukreev.altsolve
+package dev.bukreev.altsolve.afa
 
+import dev.bukreev.altsolve.BoolFormula
 import java.io.File
 import kotlin.collections.iterator
 

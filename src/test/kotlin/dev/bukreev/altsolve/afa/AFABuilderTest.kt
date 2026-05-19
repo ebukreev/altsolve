@@ -1,5 +1,7 @@
-package dev.bukreev.altsolve
+package dev.bukreev.altsolve.afa
 
+import dev.bukreev.altsolve.BoolFormula
+import dev.bukreev.altsolve.reg.ERegexp
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance

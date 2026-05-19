@@ -1,4 +1,4 @@
-package dev.bukreev.altsolve
+package dev.bukreev.altsolve.reg
 
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test

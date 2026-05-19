@@ -1,6 +1,9 @@
-package dev.bukreev.altsolve
+package dev.bukreev.altsolve.afa
 
 import org.junit.jupiter.api.Assertions.*
+import dev.bukreev.altsolve.BoolFormula
+import dev.bukreev.altsolve.reg.ERegexp
+import dev.bukreev.altsolve.reg.toERegexp
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.io.TempDir

@@ -1,4 +1,4 @@
-package dev.bukreev.altsolve
+package dev.bukreev.altsolve.reg
 
 sealed class ERegexp {
     data object Zero : ERegexp() {

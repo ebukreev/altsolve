@@ -1,4 +1,12 @@
-package dev.bukreev.altsolve
+package dev.bukreev.altsolve.eqr
+
+import dev.bukreev.altsolve.BoolFormula
+import dev.bukreev.altsolve.afa.AlternatingAutomaton
+import dev.bukreev.altsolve.afa.Edge
+import dev.bukreev.altsolve.afa.StateType
+import dev.bukreev.altsolve.afa.Vertex
+import dev.bukreev.altsolve.reg.ERegexp
+import kotlin.collections.iterator
 
 data class Variable(val id: String) {
     override fun toString(): String {

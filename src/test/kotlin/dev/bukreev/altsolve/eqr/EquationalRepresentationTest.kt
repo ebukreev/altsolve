@@ -1,5 +1,9 @@
-package dev.bukreev.altsolve
+package dev.bukreev.altsolve.eqr
 
+import dev.bukreev.altsolve.BoolFormula
+import dev.bukreev.altsolve.afa.StateType
+import dev.bukreev.altsolve.afa.Vertex
+import dev.bukreev.altsolve.reg.ERegexp
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance

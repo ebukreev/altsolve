@@ -1,4 +1,4 @@
-package dev.bukreev.altsolve
+package dev.bukreev.altsolve.reg
 
 class ERegexParser(private val s: String) {
     private var pos = 0
