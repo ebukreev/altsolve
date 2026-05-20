@@ -48,12 +48,14 @@ sealed class ERegexp {
             e1 is Zero -> e2
             e2 is Zero -> e1
             e1 is Top || e2 is Top -> Top
+            e1 == e2 -> e1
             else -> Plus(e1, e2)
         }
         fun meet(e1: ERegexp, e2: ERegexp) = when {
             e1 is Top -> e2
             e2 is Top -> e1
             e1 is Zero || e2 is Zero -> Zero
+            e1 == e2 -> e1
             else -> Meet(e1, e2)
         }
         fun dot(e1: ERegexp, e2: ERegexp) = when {

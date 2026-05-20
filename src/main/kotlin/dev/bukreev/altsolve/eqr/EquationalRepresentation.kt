@@ -126,7 +126,7 @@ data class EquationalRepresentation(
 
     override fun toString(): String {
         return buildString {
-            for (equation in equations) {
+            for (equation in equations.sortedBy { it.variable.id }) {
                 appendLine(" $equation")
             }
         }
