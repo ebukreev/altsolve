@@ -24,7 +24,7 @@ class EqrCreator(private val alphabet: Set<Char>) {
     }
 
     private fun buildEquation(regexp: ERegexp): BoolFormula<Variable> {
-        if (regexp == ERegexp.Zero) return Const(false)
+        if (regexp == ERegexp.Zero && !equations.isEmpty()) return Const(false)
 
         vars[regexp]?.let { return it }
 
