@@ -11,7 +11,7 @@ class EqrCreator(private val alphabet: Set<Char>) {
 
     private val extendedAlphabet = alphabet.map { ERegexp.symbol(it) } //+ alphabet.map { ERegexp.dualSymbol(it) }
     private val equations = mutableMapOf<ERegexp, Equation>()
-    private val vars = mutableMapOf<ERegexp, Variable>()
+    private val vars = mutableMapOf<ERegexp, BoolFormula<Variable>>()
     private var counter = 0
 
     fun create(regexp: ERegexp): EquationalRepresentation {
@@ -19,15 +19,17 @@ class EqrCreator(private val alphabet: Set<Char>) {
         return EquationalRepresentation(
             alphabet = alphabet,
             equations = equations.values.toList(),
-            startVariable = startVariable
+            startVariable = (startVariable as? Var)?.value ?: Variable("X0")
         )
     }
 
-    private fun buildEquation(regexp: ERegexp): Variable {
+    private fun buildEquation(regexp: ERegexp): BoolFormula<Variable> {
+        if (regexp == ERegexp.Zero) return Const(false)
+
         vars[regexp]?.let { return it }
 
         val variable = Variable("X${counter++}")
-        vars[regexp] = variable
+        vars[regexp] = Var(variable)
 
         val containsEmpty = DerivativeBuilder.containsEmpty(regexp)
         val transitions = mutableMapOf<ERegexp.Symbol, BoolFormula<Variable>>()
@@ -47,7 +49,7 @@ class EqrCreator(private val alphabet: Set<Char>) {
         )
         equations[regexp] = equation
 
-        return variable
+        return Var(variable)
     }
 
     private fun buildFormula(a: ERegexp.Symbol, regexp: ERegexp): BoolFormula<Variable> {
@@ -55,7 +57,7 @@ class EqrCreator(private val alphabet: Set<Char>) {
             ERegexp.Zero, ERegexp.One -> BoolFormula.const(false)
             is ERegexp.Symbol -> {
                 val emptyState = buildEquation(ERegexp.One)
-                if (regexp == a) Var(emptyState) else BoolFormula.const(false)
+                if (regexp == a) emptyState else BoolFormula.const(false)
             }
             is ERegexp.Plus -> {
                 val leftDeriv = DerivativeBuilder.getDerivative(a, regexp.left)
@@ -64,7 +66,7 @@ class EqrCreator(private val alphabet: Set<Char>) {
                 val left = buildEquation(leftDeriv)
                 val right = buildEquation(rightDeriv)
 
-                BoolFormula.or(Var(left), Var(right))
+                BoolFormula.or(left, right)
             }
             is ERegexp.Meet -> {
                 val leftDeriv = DerivativeBuilder.getDerivative(a, regexp.left)
@@ -73,10 +75,10 @@ class EqrCreator(private val alphabet: Set<Char>) {
                 val left = buildEquation(leftDeriv)
                 val right = buildEquation(rightDeriv)
 
-                BoolFormula.and(Var(left), Var(right))
+                BoolFormula.and(left, right)
             }
             is ERegexp.Dot -> {
-                val result = mutableListOf<Variable>()
+                val result = mutableListOf<BoolFormula<Variable>>()
 
                 val leftDeriv = DerivativeBuilder.getDerivative(a, regexp.left)
                 val left = ERegexp.dot(leftDeriv, regexp.right)
@@ -91,16 +93,15 @@ class EqrCreator(private val alphabet: Set<Char>) {
 
                 when {
                     result.isEmpty() -> Const(false)
-                    result.size == 1 -> Var(result.first())
-                    else -> BoolFormula.or(Var(result[0]), Var(result[1]))
+                    result.size == 1 -> result.first()
+                    else -> BoolFormula.or(result[0], result[1])
                 }
             }
             is ERegexp.Star -> {
                 val innerDeriv = DerivativeBuilder.getDerivative(a, regexp.expr)
                 val subExpr = ERegexp.dot(innerDeriv, regexp)
-                val inner = buildEquation(subExpr)
 
-                Var(inner)
+                buildEquation(subExpr)
             }
             is ERegexp.CoStar -> TODO()
             is ERegexp.Dual -> TODO()
