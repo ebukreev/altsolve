@@ -101,7 +101,7 @@ class RegexpToAutomatonTest {
             "a"(q0 to q1)
         }
 
-        val eqr = regexp.toEqr(setOf('a'))
+        val eqr = regexp.toEqr(Alphabet('a'))
         val eqrAutomaton = eqr.toAutomaton()
 
         assertAutomatonEquals(automaton, eqrAutomaton)
@@ -118,7 +118,7 @@ class RegexpToAutomatonTest {
             "a"(q0 to q1)
         }
 
-        val eqr = regexp.toEqr(setOf('a'))
+        val eqr = regexp.toEqr(Alphabet('a'))
         val eqrAutomaton = eqr.toAutomaton()
 
         assertAutomatonEquals(automaton, eqrAutomaton)
@@ -169,7 +169,7 @@ class RegexpToAutomatonTest {
             "a"(q0 to q1)
         }
 
-        val eqr = regexp.toEqr(setOf('a'))
+        val eqr = regexp.toEqr(Alphabet('a'))
         val eqrAutomaton = eqr.toAutomaton()
 
         assertAutomatonEquals(automaton, eqrAutomaton)
@@ -186,7 +186,7 @@ class RegexpToAutomatonTest {
             "a"(q0 to q1)
         }
 
-        val eqr = regexp.toEqr(setOf('a'))
+        val eqr = regexp.toEqr(Alphabet('a'))
         val eqrAutomaton = eqr.toAutomaton()
 
         assertAutomatonEquals(automaton, eqrAutomaton)
@@ -202,7 +202,7 @@ class RegexpToAutomatonTest {
             "a"(q0 to q0)
         }
 
-        val eqr = regexp.toEqr(setOf('a'))
+        val eqr = regexp.toEqr(Alphabet('a'))
         val eqrAutomaton = eqr.toAutomaton()
 
         assertAutomatonEquals(automaton, eqrAutomaton)
@@ -235,7 +235,7 @@ class RegexpToAutomatonTest {
             "a"(q0 to q0)
         }
 
-        val eqr = regexp.toEqr(setOf('a'))
+        val eqr = regexp.toEqr(Alphabet('a'))
         val eqrAutomaton = eqr.toAutomaton()
 
         assertAutomatonEquals(automaton, eqrAutomaton)
@@ -256,7 +256,7 @@ class RegexpToAutomatonTest {
             "c"(q2 to q3)
         }
 
-        val eqr = regexp.toEqr(setOf('a', 'b', 'c'))
+        val eqr = regexp.toEqr(Alphabet('a', 'b', 'c'))
         val eqrAutomaton = eqr.toAutomaton()
 
         assertAutomatonEquals(automaton, eqrAutomaton)
@@ -276,7 +276,7 @@ class RegexpToAutomatonTest {
             "c"(q1 to q2)
         }
 
-        val eqr = regexp.toEqr(setOf('a', 'b', 'c'))
+        val eqr = regexp.toEqr(Alphabet('a', 'b', 'c'))
         val eqrAutomaton = eqr.toAutomaton()
 
         assertAutomatonEquals(automaton, eqrAutomaton)

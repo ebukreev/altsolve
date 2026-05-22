@@ -1,5 +1,6 @@
 package dev.bukreev.altsolve.afa
 
+import dev.bukreev.altsolve.Alphabet
 import dev.bukreev.altsolve.BoolFormula
 import dev.bukreev.altsolve.reg.ERegexp
 import org.junit.jupiter.api.Assertions.*
@@ -22,7 +23,7 @@ class AFABuilderTest {
             "a"(q0 to q1)
         }
 
-        assertEquals(setOf('a', 'b'), automaton.alphabet)
+        assertEquals(Alphabet('a', 'b'), automaton.alphabet)
         assertEquals(2, automaton.states.size)
         assertTrue(automaton.states.any { it.id == "q0" && it.type == StateType.EXISTENTIAL })
         assertTrue(automaton.states.any { it.id == "q1" && it.type == StateType.EXISTENTIAL })
@@ -162,7 +163,7 @@ class AFABuilderTest {
             "y"(q0 to q0)
         }
 
-        assertEquals(setOf('x', 'y', 'z'), automaton.alphabet)
+        assertEquals(Alphabet('x', 'y', 'z'), automaton.alphabet)
     }
 
     @Test
@@ -172,7 +173,7 @@ class AFABuilderTest {
             "a"(q0 to q0)
         }
 
-        assertEquals(setOf('a'), automaton.alphabet)
+        assertEquals(Alphabet('a'), automaton.alphabet)
     }
 
     @Test
@@ -183,7 +184,7 @@ class AFABuilderTest {
             "a"(q0 to q1)
         }
 
-        assertEquals(setOf('a', 'b'), automaton.alphabet)
+        assertEquals(Alphabet('a', 'b'), automaton.alphabet)
     }
 
     @Test
@@ -438,7 +439,7 @@ class AFABuilderTest {
         assertEquals(Vertex("start", StateType.EXISTENTIAL), automaton.initialState)
         assertEquals(setOf(Vertex("end", StateType.EXISTENTIAL)), automaton.finalStates)
 
-        assertEquals(setOf('a', 'b', 'c'), automaton.alphabet)
+        assertEquals(Alphabet('a', 'b', 'c'), automaton.alphabet)
 
         assertEquals(3, automaton.transitions.size)
     }

@@ -1,5 +1,6 @@
 package dev.bukreev.altsolve.eqr
 
+import dev.bukreev.altsolve.Alphabet
 import dev.bukreev.altsolve.BoolFormula
 import dev.bukreev.altsolve.afa.StateType
 import dev.bukreev.altsolve.afa.Vertex
@@ -144,7 +145,7 @@ class EquationalRepresentationTest {
             )
         )
         val eqRep = EquationalRepresentation(
-            alphabet = setOf('a', 'b'),
+            alphabet = Alphabet('a', 'b'),
             equations = listOf(equation),
             startVariable = v0
         )
@@ -174,7 +175,7 @@ class EquationalRepresentationTest {
         )
 
         val eqRep = EquationalRepresentation(
-            alphabet = setOf('a'),
+            alphabet = Alphabet('a'),
             equations = listOf(equation, eqq1),
             startVariable = v0
         )
@@ -199,7 +200,7 @@ class EquationalRepresentationTest {
         )
 
         val eqRep = EquationalRepresentation(
-            alphabet = setOf('a'),
+            alphabet = Alphabet('a'),
             equations = listOf(equation),
             startVariable = v0
         )
@@ -232,7 +233,7 @@ class EquationalRepresentationTest {
         )
 
         val eqRep = EquationalRepresentation(
-            alphabet = setOf('a'),
+            alphabet = Alphabet('a'),
             equations = listOf(eq0, eq1),
             startVariable = v0
         )
@@ -280,7 +281,7 @@ class EquationalRepresentationTest {
         )
 
         val eqRep = EquationalRepresentation(
-            alphabet = setOf('a'),
+            alphabet = Alphabet('a'),
             equations = listOf(equation, eqq1, eqq2),
             startVariable = v0
         )
@@ -328,7 +329,7 @@ class EquationalRepresentationTest {
         )
 
         val eqRep = EquationalRepresentation(
-            alphabet = setOf('a'),
+            alphabet = Alphabet('a'),
             equations = listOf(equation, eqq1, eqq2),
             startVariable = v0
         )
@@ -363,7 +364,7 @@ class EquationalRepresentationTest {
         )
 
         val eqRep = EquationalRepresentation(
-            alphabet = setOf('a'),
+            alphabet = Alphabet('a'),
             equations = listOf(equation, eqq1),
             startVariable = v0
         )
@@ -385,7 +386,7 @@ class EquationalRepresentationTest {
         )
 
         val eqRep = EquationalRepresentation(
-            alphabet = setOf('a'),
+            alphabet = Alphabet('a'),
             equations = listOf(equation),
             startVariable = v0
         )
@@ -422,7 +423,7 @@ class EquationalRepresentationTest {
         )
 
         val eqRep = EquationalRepresentation(
-            alphabet = setOf('a', 'b'),
+            alphabet = Alphabet('a', 'b'),
             equations = listOf(eq0, eq1),
             startVariable = v0
         )
@@ -443,7 +444,7 @@ class EquationalRepresentationTest {
         expectedFinalCount: Int
     ) {
         val eqRep = EquationalRepresentation(
-            alphabet = setOf('a', 'b'),
+            alphabet = Alphabet('a', 'b'),
             equations = equations,
             startVariable = equations.first().variable
         )
@@ -502,7 +503,7 @@ class EquationalRepresentationTest {
         )
 
         val eqRep = EquationalRepresentation(
-            alphabet = setOf('a'),
+            alphabet = Alphabet('a'),
             equations = listOf(
                 Equation(
                     StateType.EXISTENTIAL, v0, false,
@@ -538,7 +539,7 @@ class EquationalRepresentationTest {
         )
 
         val eqRep = EquationalRepresentation(
-            alphabet = setOf('a'),
+            alphabet = Alphabet('a'),
             equations = listOf(equation, eqq1),
             startVariable = v0
         )
@@ -573,13 +574,13 @@ class EquationalRepresentationTest {
         )
 
         val eqRep = EquationalRepresentation(
-            alphabet = setOf('a', 'b', 'c'),
+            alphabet = Alphabet('a', 'b', 'c'),
             equations = listOf(equation, eqq1),
             startVariable = v0
         )
 
         val automaton = eqRep.toAutomaton()
-        assertEquals(setOf('a', 'b', 'c'), automaton.alphabet)
+        assertEquals(Alphabet('a', 'b', 'c'), automaton.alphabet)
     }
 
     @Test
@@ -588,7 +589,7 @@ class EquationalRepresentationTest {
         val v1 = Variable("q1")
 
         val originalEqRep = EquationalRepresentation(
-            alphabet = setOf('a', 'b'),
+            alphabet = Alphabet('a', 'b'),
             equations = listOf(
                 Equation(
                     StateType.EXISTENTIAL, v0, false,
@@ -625,7 +626,7 @@ class EquationalRepresentationTest {
         )
 
         val eqRep = EquationalRepresentation(
-            alphabet = setOf('a'),
+            alphabet = Alphabet('a'),
             equations = listOf(equation),
             startVariable = v0
         )
@@ -647,7 +648,7 @@ class EquationalRepresentationTest {
         )
 
         val eqRep = EquationalRepresentation(
-            alphabet = setOf('a'),
+            alphabet = Alphabet('a'),
             equations = listOf(equation),
             startVariable = v0
         )

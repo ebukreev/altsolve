@@ -1,5 +1,6 @@
 package dev.bukreev.altsolve.eqr
 
+import dev.bukreev.altsolve.Alphabet
 import dev.bukreev.altsolve.BoolFormula
 import dev.bukreev.altsolve.BoolFormula.*
 import dev.bukreev.altsolve.afa.StateType
@@ -7,9 +8,9 @@ import dev.bukreev.altsolve.reg.DerivativeBuilder
 import dev.bukreev.altsolve.reg.ERegexp
 import dev.bukreev.altsolve.reg.toERegexp
 
-class EqrCreator(private val alphabet: Set<Char>) {
+class EqrCreator(private val alphabet: Alphabet) {
 
-    private val extendedAlphabet = alphabet.map { ERegexp.symbol(it) }
+    private val alphabetSymbols = alphabet.symbols.map { ERegexp.symbol(it) }
     private val equations = mutableMapOf<ERegexp, Equation>()
     private val vars = mutableMapOf<ERegexp, BoolFormula<Variable>>()
     private var counter = 0
@@ -34,7 +35,7 @@ class EqrCreator(private val alphabet: Set<Char>) {
         val containsEmpty = DerivativeBuilder.containsEmpty(regexp)
         val transitions = mutableMapOf<ERegexp.Symbol, BoolFormula<Variable>>()
 
-        for (a in extendedAlphabet) {
+        for (a in alphabetSymbols) {
             val formula = buildFormula(a, regexp)
             if (formula != Const<Variable>(false)) {
                 transitions[a] = formula
@@ -99,11 +100,11 @@ class EqrCreator(private val alphabet: Set<Char>) {
     }
 }
 
-fun String.toEqr(alphabet: Set<Char> = setOf('a', 'b')): EquationalRepresentation {
+fun String.toEqr(alphabet: Alphabet = Alphabet()): EquationalRepresentation {
     val regexp = this.toERegexp()
     return regexp.toEqr(alphabet)
 }
 
-fun ERegexp.toEqr(alphabet: Set<Char>): EquationalRepresentation {
+fun ERegexp.toEqr(alphabet: Alphabet = Alphabet()): EquationalRepresentation {
     return EqrCreator(alphabet).create(this)
 }

@@ -1,5 +1,6 @@
 package dev.bukreev.altsolve.eqr
 
+import dev.bukreev.altsolve.Alphabet
 import dev.bukreev.altsolve.BoolFormula
 import dev.bukreev.altsolve.afa.AlternatingAutomaton
 import dev.bukreev.altsolve.afa.Edge
@@ -37,7 +38,7 @@ data class Equation(
 }
 
 data class EquationalRepresentation(
-    val alphabet: Set<Char>,
+    val alphabet: Alphabet,
     val equations: List<Equation>,
     val startVariable: Variable = equations.first().variable
 ) {

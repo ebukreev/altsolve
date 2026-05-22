@@ -1,5 +1,6 @@
 package dev.bukreev.altsolve.afa
 
+import dev.bukreev.altsolve.Alphabet
 import dev.bukreev.altsolve.BoolFormula
 import dev.bukreev.altsolve.reg.toERegexp
 
@@ -37,7 +38,7 @@ class AFABuilder(val alphabet: Set<Char>) {
 
     fun build(): AlternatingAutomaton = AlternatingAutomaton(
         states = states,
-        alphabet = alphabet,
+        alphabet = Alphabet(*alphabet.toCharArray()),
         initialState = initialState ?: error("No start state"),
         finalStates = finalStates,
         transitions = transitions

@@ -1,5 +1,6 @@
 package dev.bukreev.altsolve.afa
 
+import dev.bukreev.altsolve.Alphabet
 import org.junit.jupiter.api.Assertions.*
 import dev.bukreev.altsolve.BoolFormula
 import dev.bukreev.altsolve.reg.ERegexp
@@ -25,7 +26,7 @@ class DotFileCreatorTest {
 
         return AlternatingAutomaton(
             states = setOf(q0, q1),
-            alphabet = setOf('a'),
+            alphabet = Alphabet('a'),
             initialState = q0,
             finalStates = setOf(q1),
             transitions = transitions
@@ -52,7 +53,7 @@ class DotFileCreatorTest {
 
         return AlternatingAutomaton(
             states = setOf(q0, q1, q2),
-            alphabet = setOf('a', 'b', 'c'),
+            alphabet = Alphabet('a', 'b', 'c'),
             initialState = q0,
             finalStates = setOf(q2),
             transitions = transitions
@@ -86,7 +87,7 @@ class DotFileCreatorTest {
 
         return AlternatingAutomaton(
             states = setOf(q0, q1, q2, q3),
-            alphabet = setOf('a', 'b', 'c'),
+            alphabet = Alphabet('a', 'b', 'c'),
             initialState = q0,
             finalStates = setOf(q3),
             transitions = transitions
@@ -98,7 +99,7 @@ class DotFileCreatorTest {
 
         return AlternatingAutomaton(
             states = setOf(q0),
-            alphabet = setOf('a'),
+            alphabet = Alphabet('a'),
             initialState = q0,
             finalStates = emptySet(),
             transitions = mapOf(q0 to BoolFormula.const(false))
@@ -124,7 +125,7 @@ class DotFileCreatorTest {
 
         return AlternatingAutomaton(
             states = setOf(q0, q1, q2),
-            alphabet = setOf('a', 'b'),
+            alphabet = Alphabet('a', 'b'),
             initialState = q0,
             finalStates = setOf(q1, q2),
             transitions = transitions
@@ -269,7 +270,7 @@ class DotFileCreatorTest {
 
         val automaton = AlternatingAutomaton(
             states = setOf(q0, q1),
-            alphabet = setOf('a'),
+            alphabet = Alphabet('a'),
             initialState = q0,
             finalStates = setOf(q1),
             transitions = mapOf(q0 to BoolFormula.Var(edge))
@@ -289,7 +290,7 @@ class DotFileCreatorTest {
 
         val automaton = AlternatingAutomaton(
             states = setOf(q0, q1),
-            alphabet = setOf('a', 'b', 'c'),
+            alphabet = Alphabet('a', 'b', 'c'),
             initialState = q0,
             finalStates = setOf(q1),
             transitions = mapOf(q0 to BoolFormula.Var(edge))
@@ -339,7 +340,7 @@ class DotFileCreatorTest {
 
         val automaton = AlternatingAutomaton(
             states = setOf(q0, q1),
-            alphabet = setOf('a', 'b'),
+            alphabet = Alphabet('a', 'b'),
             initialState = q0,
             finalStates = emptySet(),
             transitions = transitions

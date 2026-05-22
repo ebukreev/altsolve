@@ -1,5 +1,6 @@
 package dev.bukreev.altsolve.afa
 
+import dev.bukreev.altsolve.Alphabet
 import dev.bukreev.altsolve.BoolFormula
 import dev.bukreev.altsolve.reg.ERegexp
 
@@ -24,14 +25,14 @@ data class Edge(
 
 data class AlternatingAutomaton(
     val states: Set<Vertex>,
-    val alphabet: Set<Char>,
+    val alphabet: Alphabet,
     val initialState: Vertex,
     val finalStates: Set<Vertex>,
     val transitions: Map<Vertex, BoolFormula<Edge>>,
 ) {
     fun prettyPrint(): String {
         val sb = StringBuilder()
-        sb.appendLine("Alphabet: ${alphabet.joinToString(", ")}")
+        sb.appendLine("Alphabet: $alphabet")
         sb.appendLine("States: ${states.joinToString(", ")}")
         sb.appendLine("Initial State: $initialState")
         sb.appendLine("Final States: ${finalStates.joinToString(", ")}")

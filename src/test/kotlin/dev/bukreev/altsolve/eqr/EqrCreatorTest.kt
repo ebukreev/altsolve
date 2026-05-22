@@ -1,5 +1,6 @@
 package dev.bukreev.altsolve.eqr
 
+import dev.bukreev.altsolve.Alphabet
 import dev.bukreev.altsolve.BoolFormula
 import dev.bukreev.altsolve.afa.StateType
 import dev.bukreev.altsolve.reg.ERegexp
@@ -17,9 +18,9 @@ class EqrCreatorTest {
 
     @Test
     fun `test create equational representation for symbol a`() {
-        val eqRep = "a".toEqr(setOf('a', 'b'))
+        val eqRep = "a".toEqr(Alphabet('a', 'b'))
 
-        assertEquals(setOf('a', 'b'), eqRep.alphabet)
+        assertEquals(Alphabet('a', 'b'), eqRep.alphabet)
         assertTrue(eqRep.equations.isNotEmpty())
 
         assertTrue(eqRep.equations.size >= 2)
@@ -41,7 +42,7 @@ class EqrCreatorTest {
 
     @Test
     fun `test create equational representation for symbol b`() {
-        val eqRep = "b".toEqr(setOf('a', 'b'))
+        val eqRep = "b".toEqr(Alphabet('a', 'b'))
 
         val equation = eqRep.equations.first { it.variable.id == "X0" }
         val symbolB = ERegexp.symbol('b')
@@ -53,7 +54,7 @@ class EqrCreatorTest {
 
     @Test
     fun `test create equational representation for expression 1`() {
-        val eqRep = "1".toEqr(setOf('a', 'b'))
+        val eqRep = "1".toEqr(Alphabet('a', 'b'))
 
         val equation = eqRep.equations.first()
         assertTrue(equation.containsEmpty)
@@ -62,7 +63,7 @@ class EqrCreatorTest {
 
     @Test
     fun `test create equational representation for expression 0`() {
-        val eqRep = "0".toEqr(setOf('a', 'b'))
+        val eqRep = "0".toEqr(Alphabet('a', 'b'))
 
         val equation = eqRep.equations.first()
         assertFalse(equation.containsEmpty)
@@ -71,7 +72,7 @@ class EqrCreatorTest {
 
     @Test
     fun `test create equational representation for a+b`() {
-        val eqRep = "a+b".toEqr(setOf('a', 'b'))
+        val eqRep = "a+b".toEqr(Alphabet('a', 'b'))
 
         val equation = eqRep.equations.first { it.variable.id == "X0" }
         assertFalse(equation.containsEmpty)
@@ -91,7 +92,7 @@ class EqrCreatorTest {
 
     @Test
     fun `test create equational representation for a+a`() {
-        val eqRep = "a+a".toEqr(setOf('a'))
+        val eqRep = "a+a".toEqr(Alphabet('a'))
 
         val equation = eqRep.equations.first { it.variable.id == "X0" }
         val symbolA = ERegexp.symbol('a')
@@ -104,7 +105,7 @@ class EqrCreatorTest {
 
     @Test
     fun `test create equational representation for a&b`() {
-        val eqRep = "a&b".toEqr(setOf('a', 'b'))
+        val eqRep = "a&b".toEqr(Alphabet('a', 'b'))
 
         val equation = eqRep.equations.first { it.variable.id == "X0" }
         assertFalse(equation.containsEmpty)
@@ -121,7 +122,7 @@ class EqrCreatorTest {
 
     @Test
     fun `test create equational representation for a&a`() {
-        val eqRep = "a&a".toEqr(setOf('a'))
+        val eqRep = "a&a".toEqr(Alphabet('a'))
 
         val equation = eqRep.equations.first { it.variable.id == "X0" }
         val symbolA = ERegexp.symbol('a')
@@ -138,14 +139,14 @@ class EqrCreatorTest {
 
     @Test
     fun `test create equational representation for a*b`() {
-        val eqRep = "a*b".toEqr(setOf('a', 'b'))
+        val eqRep = "a*b".toEqr(Alphabet('a', 'b'))
 
         assertTrue(eqRep.equations.size >= 2)
     }
 
     @Test
     fun `test create equational representation for a*b with symbol a`() {
-        val eqRep = "a*b".toEqr(setOf('a', 'b'))
+        val eqRep = "a*b".toEqr(Alphabet('a', 'b'))
 
         val equation = eqRep.equations.first { it.variable.id == "X0" }
         val symbolA = ERegexp.symbol('a')
@@ -162,7 +163,7 @@ class EqrCreatorTest {
 
     @Test
     fun `test create equational representation for a*b with symbol b`() {
-        val eqRep = "a*b".toEqr(setOf('a', 'b'))
+        val eqRep = "a*b".toEqr(Alphabet('a', 'b'))
 
         val equation = eqRep.equations.first { it.variable.id == "X0" }
         val symbolB = ERegexp.symbol('b')
@@ -172,7 +173,7 @@ class EqrCreatorTest {
 
     @Test
     fun `test create equational representation for 1*a`() {
-        val eqRep = "1*a".toEqr(setOf('a'))
+        val eqRep = "1*a".toEqr(Alphabet('a'))
 
         val equation = eqRep.equations.first { it.variable.id == "X0" }
         val symbolA = ERegexp.symbol('a')
@@ -189,7 +190,7 @@ class EqrCreatorTest {
 
     @Test
     fun `test create equational representation for a star`() {
-        val eqRep = "a#".toEqr(setOf('a'))
+        val eqRep = "a#".toEqr(Alphabet('a'))
 
         val equation = eqRep.equations.first { it.variable.id == "X0" }
         assertTrue(equation.containsEmpty)
@@ -206,7 +207,7 @@ class EqrCreatorTest {
 
     @Test
     fun `test create equational representation for (a+b) star`() {
-        val eqRep = "(a+b)#".toEqr(setOf('a', 'b'))
+        val eqRep = "(a+b)#".toEqr(Alphabet('a', 'b'))
 
         val equation = eqRep.equations.first { it.variable.id == "X0" }
         assertTrue(equation.containsEmpty)
@@ -229,14 +230,14 @@ class EqrCreatorTest {
 
     @Test
     fun `test create equational representation for a*b*c`() {
-        val eqRep = "a*b*c".toEqr(setOf('a', 'b', 'c'))
+        val eqRep = "a*b*c".toEqr(Alphabet('a', 'b', 'c'))
 
         assertTrue(eqRep.equations.isNotEmpty())
     }
 
     @Test
     fun `test create equational representation for (a+b)*c`() {
-        val eqRep = "(a+b)*c".toEqr(setOf('a', 'b', 'c'))
+        val eqRep = "(a+b)*c".toEqr(Alphabet('a', 'b', 'c'))
 
         val equation = eqRep.equations.first { it.variable.id == "X0" }
         assertFalse(equation.containsEmpty)
@@ -250,7 +251,7 @@ class EqrCreatorTest {
 
     @Test
     fun `test create equational representation for a&(b+c)`() {
-        val eqRep = "a&(b+c)".toEqr(setOf('a', 'b', 'c'))
+        val eqRep = "a&(b+c)".toEqr(Alphabet('a', 'b', 'c'))
 
         val equation = eqRep.equations.first { it.variable.id == "X0" }
         assertFalse(equation.containsEmpty)
@@ -261,17 +262,17 @@ class EqrCreatorTest {
 
     @Test
     fun `test convert equational representation to automaton`() {
-        val eqRep = "a+b".toEqr(setOf('a', 'b'))
+        val eqRep = "a+b".toEqr(Alphabet('a', 'b'))
         val automaton = eqRep.toAutomaton()
 
         assertNotNull(automaton)
         assertTrue(automaton.states.isNotEmpty())
-        assertEquals(setOf('a', 'b'), automaton.alphabet)
+        assertEquals(Alphabet('a', 'b'), automaton.alphabet)
     }
 
     @Test
     fun `test automaton from a star has self-loop`() {
-        val eqRep = "a#".toEqr(setOf('a'))
+        val eqRep = "a#".toEqr(Alphabet('a'))
         val automaton = eqRep.toAutomaton()
 
         val vertex = automaton.initialState
@@ -287,7 +288,7 @@ class EqrCreatorTest {
 
     @Test
     fun `test automaton from a+b has two transitions`() {
-        val eqRep = "a+b".toEqr(setOf('a', 'b'))
+        val eqRep = "a+b".toEqr(Alphabet('a', 'b'))
         val automaton = eqRep.toAutomaton()
 
         val vertex = automaton.initialState
@@ -299,9 +300,9 @@ class EqrCreatorTest {
 
     @Test
     fun `test create with custom alphabet`() {
-        val eqRep = "a".toEqr(setOf('a', 'b', 'c', 'd'))
+        val eqRep = "a".toEqr(Alphabet('a', 'b', 'c', 'd'))
 
-        assertEquals(setOf('a', 'b', 'c', 'd'), eqRep.alphabet)
+        assertEquals(Alphabet('a', 'b', 'c', 'd'), eqRep.alphabet)
 
         val equation = eqRep.equations.first { it.variable.id == "X0" }
         val transitions = equation.transitions.keys
@@ -314,7 +315,7 @@ class EqrCreatorTest {
 
     @Test
     fun `test create with single character alphabet`() {
-        val eqRep = "a+b".toEqr(setOf('a'))
+        val eqRep = "a+b".toEqr(Alphabet('a'))
 
         val equation = eqRep.equations.first { it.variable.id == "X0" }
         val symbolA = ERegexp.symbol('a')
@@ -325,7 +326,7 @@ class EqrCreatorTest {
 
     @ParameterizedTest
     @MethodSource("expressionProvider")
-    fun `test equational representation creation for various expressions`(expression: String, alphabet: Set<Char>) {
+    fun `test equational representation creation for various expressions`(expression: String, alphabet: Alphabet) {
         val eqRep = expression.toEqr(alphabet)
 
         assertNotNull(eqRep)
@@ -343,24 +344,24 @@ class EqrCreatorTest {
     }
 
     fun expressionProvider(): Stream<Arguments> = Stream.of(
-        Arguments.of("a", setOf('a', 'b')),
-        Arguments.of("b", setOf('a', 'b')),
-        Arguments.of("a+b", setOf('a', 'b')),
-        Arguments.of("a&b", setOf('a', 'b')),
-        Arguments.of("a*b", setOf('a', 'b')),
-        Arguments.of("a#", setOf('a')),
-        Arguments.of("(a+b)#", setOf('a', 'b')),
-        Arguments.of("a*b*c", setOf('a', 'b', 'c')),
-        Arguments.of("(a+b)*c", setOf('a', 'b', 'c')),
-        Arguments.of("a&(b+c)", setOf('a', 'b', 'c')),
-        Arguments.of("1", setOf('a', 'b')),
-        Arguments.of("0", setOf('a', 'b'))
+        Arguments.of("a", Alphabet('a', 'b')),
+        Arguments.of("b", Alphabet('a', 'b')),
+        Arguments.of("a+b", Alphabet('a', 'b')),
+        Arguments.of("a&b", Alphabet('a', 'b')),
+        Arguments.of("a*b", Alphabet('a', 'b')),
+        Arguments.of("a#", Alphabet('a')),
+        Arguments.of("(a+b)#", Alphabet('a', 'b')),
+        Arguments.of("a*b*c", Alphabet('a', 'b', 'c')),
+        Arguments.of("(a+b)*c", Alphabet('a', 'b', 'c')),
+        Arguments.of("a&(b+c)", Alphabet('a', 'b', 'c')),
+        Arguments.of("1", Alphabet('a', 'b')),
+        Arguments.of("0", Alphabet('a', 'b'))
     )
 
     @ParameterizedTest
     @MethodSource("starExpressionProvider")
     fun `test star expressions have containsEmpty true`(expression: String) {
-        val eqRep = expression.toEqr(setOf('a', 'b'))
+        val eqRep = expression.toEqr(Alphabet('a', 'b'))
         val startEquation = eqRep.equations.first { it.variable == eqRep.startVariable }
 
         assertTrue(startEquation.containsEmpty)
@@ -378,7 +379,7 @@ class EqrCreatorTest {
         val expressions = listOf("a", "a+b", "a&a", "a*a")
 
         for (expr in expressions) {
-            val eqRep = expr.toEqr(setOf('a'))
+            val eqRep = expr.toEqr(Alphabet('a'))
             val equation = eqRep.equations.first { it.variable.id == "X0" }
             val symbolA = ERegexp.symbol('a')
 
@@ -388,7 +389,7 @@ class EqrCreatorTest {
 
     @Test
     fun `test no transitions for symbols not in alphabet`() {
-        val eqRep = "a".toEqr(setOf('a', 'b'))
+        val eqRep = "a".toEqr(Alphabet('a', 'b'))
         val equation = eqRep.equations.first { it.variable.id == "X0" }
 
         val symbolC = ERegexp.symbol('c')
@@ -397,7 +398,7 @@ class EqrCreatorTest {
 
     @Test
     fun `test same subexpression reused`() {
-        val eqRep = "a*a".toEqr(setOf('a'))
+        val eqRep = "a*a".toEqr(Alphabet('a'))
 
         val aEquations = eqRep.equations.filter {
             it.variable.id == "X1"
@@ -409,7 +410,7 @@ class EqrCreatorTest {
     @Test
     fun `test create from ERegexp directly`() {
         val regexp = "a+b".toERegexp()
-        val eqRep = regexp.toEqr(setOf('a', 'b'))
+        val eqRep = regexp.toEqr(Alphabet('a', 'b'))
 
         assertNotNull(eqRep)
         assertTrue(eqRep.equations.isNotEmpty())
@@ -417,7 +418,7 @@ class EqrCreatorTest {
 
     @Test
     fun `test create from string extension`() {
-        val eqRep = "a*b".toEqr(setOf('a', 'b'))
+        val eqRep = "a*b".toEqr(Alphabet('a', 'b'))
 
         assertNotNull(eqRep)
         assertTrue(eqRep.equations.isNotEmpty())
@@ -425,7 +426,7 @@ class EqrCreatorTest {
 
     @Test
     fun `test all equations have valid variable references`() {
-        val eqRep = "(a+b)*c".toEqr(setOf('a', 'b', 'c'))
+        val eqRep = "(a+b)*c".toEqr(Alphabet('a', 'b', 'c'))
         val allVariables = eqRep.equations.map { it.variable }.toSet()
 
         for (equation in eqRep.equations) {
