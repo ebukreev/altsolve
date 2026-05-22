@@ -23,7 +23,7 @@ class DerivativeBuilderTest {
 
     @Test
     fun `test containsEmpty for Top`() {
-        assertTrue(DerivativeBuilder.containsEmpty(ERegexp.Top))
+        assertTrue(DerivativeBuilder.containsEmpty(ERegexp.top))
     }
 
     @Test
@@ -105,7 +105,7 @@ class DerivativeBuilderTest {
     fun containsEmptyProvider(): Stream<Arguments> = Stream.of(
         Arguments.of(ERegexp.Zero, false),
         Arguments.of(ERegexp.One, true),
-        Arguments.of(ERegexp.Top, true),
+        Arguments.of(ERegexp.top, true),
         Arguments.of(ERegexp.symbol('a'), false),
         Arguments.of(ERegexp.plus(ERegexp.symbol('a'), ERegexp.One), true),
         Arguments.of(ERegexp.plus(ERegexp.symbol('a'), ERegexp.symbol('b')), false),

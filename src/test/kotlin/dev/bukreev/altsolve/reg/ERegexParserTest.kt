@@ -22,25 +22,25 @@ class ERegexParserTest {
         Arguments.of("a", "a"),
         Arguments.of("a*b", "(a * b)"),
         Arguments.of("a+b", "(a + b)"),
-        Arguments.of("a&b", "(a & b)"),
+        Arguments.of("a&b", "~(~a + ~b)"),
         Arguments.of("(a+b)*c", "((a + b) * c)"),
         Arguments.of("a#", "(a)#"),
-        Arguments.of("a-#", "(a)-#"),
+        Arguments.of("a-#", "~((~a)#)"),
         Arguments.of("~a", "~a"),
-        Arguments.of("~(a+b)", "(~a & ~b)"),
+        Arguments.of("~(a+b)", "~(a + b)"),
         Arguments.of("~(a*b)", "(~a * ~b)"),
-        Arguments.of("(a+b)#", "((a + b))#"),
+        Arguments.of("(a+b)#", "(a + b)#"),
         Arguments.of("a*b#", "(a * (b)#)"),
         Arguments.of("~0", "~0"),
-        Arguments.of("~(a#)", "(~a)-#"),
-        Arguments.of("a#&b#", "((a)# & (b)#)"),
-        Arguments.of("a#-#", "((a)#)-#"),
-        Arguments.of("~(a#)-#", "(~a)-#"),
+        Arguments.of("~(a#)", "~((a)#)"),
+        Arguments.of("a#&b#", "~(~((a)#) + ~((b)#))"),
+        Arguments.of("a#-#", "~((~((a)#))#)"),
+        Arguments.of("~(a#)-#", "~((a)#)"),
         Arguments.of("a*b*c", "((a * b) * c)"),
         Arguments.of("a##", "(a)#"),
-        Arguments.of("a-#-#", "(a)-#"),
-        Arguments.of("a#-#*b", "(((a)#)-# * b)"),
-        Arguments.of("(a+b)#*~(c&d)", "(((a + b))# * (~c + ~d))"),
+        Arguments.of("a-#-#", "~((~a)#)"),
+        Arguments.of("a#-#*b", "(~((~((a)#))#) * b)"),
+        Arguments.of("(a+b)#*~(c&d)", "((a + b)# * (~c + ~d))"),
         Arguments.of("1", "1"),
     )
 
@@ -56,26 +56,26 @@ class ERegexParserTest {
         Arguments.of("~a*b", "(~a * b)"),
         Arguments.of("a*~b", "(a * ~b)"),
         Arguments.of("~a+b", "(~a + b)"),
-        Arguments.of("~a&b", "(~a & b)"),
+        Arguments.of("~a&b", "~(a + ~b)"),
         Arguments.of("a+~b", "(a + ~b)"),
 
         Arguments.of("a#*b", "((a)# * b)"),
         Arguments.of("a*b#", "(a * (b)#)"),
-        Arguments.of("a-#*b", "((a)-# * b)"),
-        Arguments.of("a*b-#", "(a * (b)-#)"),
+        Arguments.of("a-#*b", "(~((~a)#) * b)"),
+        Arguments.of("a*b-#", "(a * ~((~b)#))"),
 
         Arguments.of("a+b*c", "(a + (b * c))"),
         Arguments.of("a*b+c", "((a * b) + c)"),
 
-        Arguments.of("a&b*c", "(a & (b * c))"),
-        Arguments.of("a*b&c", "((a * b) & c)"),
+        Arguments.of("a&b*c", "~(~a + (~b * ~c))"),
+        Arguments.of("a*b&c", "~((~a * ~b) + ~c)"),
 
         Arguments.of("a+b+c", "((a + b) + c)"),
-        Arguments.of("a&b&c", "((a & b) & c)"),
+        Arguments.of("a&b&c", "~((~a + ~b) + ~c)"),
         Arguments.of("a*b*c", "((a * b) * c)"),
 
-        Arguments.of("a+b&c*d", "(a + (b & (c * d)))"),
-        Arguments.of("(a+b)&(c+d)", "((a + b) & (c + d))")
+        Arguments.of("a+b&c*d", "(a + ~(~b + (~c * ~d)))"),
+        Arguments.of("(a+b)&(c+d)", "~(~(a + b) + ~(c + d))")
     )
 
     @ParameterizedTest
@@ -89,18 +89,18 @@ class ERegexParserTest {
     fun dualProvider(): Stream<Arguments> = Stream.of(
         Arguments.of("a", "~a"),
         Arguments.of("~a", "a"),
-        Arguments.of("a+b", "(~a & ~b)"),
+        Arguments.of("a+b", "~(a + b)"),
         Arguments.of("a&b", "(~a + ~b)"),
         Arguments.of("a*b", "(~a * ~b)"),
-        Arguments.of("a#", "(~a)-#"),
+        Arguments.of("a#", "~((a)#)"),
         Arguments.of("a-#", "(~a)#"),
         Arguments.of("0", "~0"),
         Arguments.of("~(a+b)", "(a + b)"),
-        Arguments.of("~(a&b)", "(a & b)"),
+        Arguments.of("~(a&b)", "~(~a + ~b)"),
         Arguments.of("~(a#)", "(a)#"),
-        Arguments.of("~(a-#)", "(a)-#"),
+        Arguments.of("~(a-#)", "~((~a)#)"),
         Arguments.of("~0", "0"),
-        Arguments.of("(a+b)#", "((~a & ~b))-#")
+        Arguments.of("(a+b)#", "~((a + b)#)")
     )
 
 
@@ -156,7 +156,7 @@ class ERegexParserTest {
 
         Arguments.of("0-#", "0"),
         Arguments.of("1-#", "1"),
-        Arguments.of("(a-#)-#", "(a)-#")
+        Arguments.of("(a-#)-#", "~((~a)#)")
     )
 
 
@@ -184,7 +184,7 @@ class ERegexParserTest {
     @Test
     fun `test complex nested expression`() {
         val expr = "((~(a#)-#)*b+0)&c#".toERegexp()
-        val expected = "(((~a)-# * b) & (c)#)"
+        val expected = "~(((a)# * ~b) + ~((c)#))"
         assertEquals(expected, expr.toString())
 
         val dual = ERegexp.dual(expr)
@@ -217,7 +217,7 @@ class ERegexParserTest {
     @Test
     fun `test star-free expression from paper`() {
         val expr = "(a*b)&(b*a)".toERegexp()
-        assertEquals("((a * b) & (b * a))", expr.toString())
+        assertEquals("~((~a * ~b) + (~b * ~a))", expr.toString())
 
         assertFalse(expr.toString().contains("#"))
     }
@@ -234,7 +234,7 @@ class ERegexParserTest {
     @Test
     fun `test expression with costar`() {
         val expr = "a-#".toERegexp()
-        assertEquals("(a)-#", expr.toString())
+        assertEquals("~((~a)#)", expr.toString())
 
         val dual = ERegexp.dual(expr)
         assertEquals("(~a)#", dual.toString())
@@ -265,6 +265,6 @@ class ERegexParserTest {
         assertEquals("((a + b) + c)", expr2.toString())
 
         val expr3 = "a&b&c".toERegexp()
-        assertEquals("((a & b) & c)", expr3.toString())
+        assertEquals("~((~a + ~b) + ~c)", expr3.toString())
     }
 }

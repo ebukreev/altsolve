@@ -53,7 +53,7 @@ sealed class BoolFormula<T> {
     
     fun eval(assignment: (T) -> ERegexp): ERegexp = when (this) {
         is Var -> assignment(value)
-        is Const -> if (value) ERegexp.Top else ERegexp.Zero
+        is Const -> if (value) ERegexp.top else ERegexp.Zero
         is And -> ERegexp.meet(left.eval(assignment), right.eval(assignment))
         is Or -> ERegexp.plus(left.eval(assignment), right.eval(assignment))
     }

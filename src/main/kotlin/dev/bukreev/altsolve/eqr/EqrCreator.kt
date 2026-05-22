@@ -9,7 +9,7 @@ import dev.bukreev.altsolve.reg.toERegexp
 
 class EqrCreator(private val alphabet: Set<Char>) {
 
-    private val extendedAlphabet = alphabet.map { ERegexp.symbol(it) } //+ alphabet.map { ERegexp.dualSymbol(it) }
+    private val extendedAlphabet = alphabet.map { ERegexp.symbol(it) }
     private val equations = mutableMapOf<ERegexp, Equation>()
     private val vars = mutableMapOf<ERegexp, BoolFormula<Variable>>()
     private var counter = 0
@@ -68,15 +68,6 @@ class EqrCreator(private val alphabet: Set<Char>) {
 
                 BoolFormula.or(left, right)
             }
-            is ERegexp.Meet -> {
-                val leftDeriv = DerivativeBuilder.getDerivative(a, regexp.left)
-                val rightDeriv = DerivativeBuilder.getDerivative(a, regexp.right)
-
-                val left = buildEquation(leftDeriv)
-                val right = buildEquation(rightDeriv)
-
-                BoolFormula.and(left, right)
-            }
             is ERegexp.Dot -> {
                 val result = mutableListOf<BoolFormula<Variable>>()
 
@@ -103,9 +94,7 @@ class EqrCreator(private val alphabet: Set<Char>) {
 
                 buildEquation(subExpr)
             }
-            is ERegexp.CoStar -> TODO()
             is ERegexp.Dual -> TODO()
-            ERegexp.Top -> TODO()
         }
     }
 }

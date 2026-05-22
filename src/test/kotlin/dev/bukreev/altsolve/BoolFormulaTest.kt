@@ -156,7 +156,7 @@ class BoolFormulaTest {
     fun `test eval constant true`() {
         val formula = BoolFormula.const<String>(true)
         val result = formula.eval { ERegexp.symbol(it[0]) }
-        assertEquals(ERegexp.Top, result)
+        assertEquals(ERegexp.top, result)
     }
 
     @Test
@@ -275,7 +275,7 @@ class BoolFormulaTest {
         assertEquals(ERegexp.One, result2)
 
         val result3 = formula.eval { ERegexp.dual(ERegexp.Zero) }
-        assertEquals(ERegexp.Top, result3)
+        assertEquals(ERegexp.top, result3)
     }
 
     @Test
