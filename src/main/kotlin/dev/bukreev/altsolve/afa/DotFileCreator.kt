@@ -1,6 +1,6 @@
 package dev.bukreev.altsolve.afa
 
-import dev.bukreev.altsolve.BoolFormula
+import dev.bukreev.altsolve.ABoolFormula
 import java.io.File
 import kotlin.collections.iterator
 
@@ -30,9 +30,9 @@ class DotFileCreator(val automaton: AlternatingAutomaton) {
         sb.appendLine("    start -> \"${automaton.initialState.id}\";")
         sb.appendLine()
 
-        fun addEdges(formula: BoolFormula<Edge>, sourceState: Vertex) {
+        fun addEdges(formula: ABoolFormula<Edge>, sourceState: Vertex) {
             when (formula) {
-                is BoolFormula.Var -> {
+                is ABoolFormula.Var -> {
                     val edge = formula.value
                     val label = edge.expression.toString()
 
@@ -42,15 +42,15 @@ class DotFileCreator(val automaton: AlternatingAutomaton) {
                     }
                     sb.appendLine(";")
                 }
-                is BoolFormula.And -> {
+                is ABoolFormula.And -> {
                     addEdges(formula.left, sourceState)
                     addEdges(formula.right, sourceState)
                 }
-                is BoolFormula.Or -> {
+                is ABoolFormula.Or -> {
                     addEdges(formula.left, sourceState)
                     addEdges(formula.right, sourceState)
                 }
-                is BoolFormula.Const -> {}
+                is ABoolFormula.Const -> {}
             }
         }
 

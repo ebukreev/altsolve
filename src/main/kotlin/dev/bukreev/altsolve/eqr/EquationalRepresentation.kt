@@ -1,7 +1,7 @@
 package dev.bukreev.altsolve.eqr
 
 import dev.bukreev.altsolve.Alphabet
-import dev.bukreev.altsolve.BoolFormula
+import dev.bukreev.altsolve.ABoolFormula
 import dev.bukreev.altsolve.afa.AlternatingAutomaton
 import dev.bukreev.altsolve.afa.Edge
 import dev.bukreev.altsolve.afa.StateType
@@ -19,7 +19,7 @@ data class Equation(
     val type: StateType,
     val variable: Variable,
     val containsEmpty: Boolean,
-    val transitions: Map<ERegexp.Symbol, BoolFormula<Variable>>
+    val transitions: Map<ERegexp.Symbol, ABoolFormula<Variable>>
 ) {
     override fun toString(): String {
         val rhs = buildString {
@@ -50,11 +50,11 @@ data class EquationalRepresentation(
             varToVertex[equation.variable] = vertex
         }
 
-        val transitions = mutableMapOf<Vertex, BoolFormula<Edge>>()
+        val transitions = mutableMapOf<Vertex, ABoolFormula<Edge>>()
 
         for (equation in equations) {
             val fromVertex = varToVertex[equation.variable]!!
-            var formula: BoolFormula<Edge>? = null
+            var formula: ABoolFormula<Edge>? = null
 
             for ((symbol, varFormula) in equation.transitions) {
                 val edgeFormula = transformToEdgeFormula(
@@ -68,15 +68,15 @@ data class EquationalRepresentation(
                     formula == null -> edgeFormula
                     else -> {
                         if (equation.type == StateType.EXISTENTIAL) {
-                            BoolFormula.or(formula, edgeFormula)
+                            ABoolFormula.or(formula, edgeFormula)
                         } else {
-                            BoolFormula.and(formula, edgeFormula)
+                            ABoolFormula.and(formula, edgeFormula)
                         }
                     }
                 }
             }
 
-            transitions[fromVertex] = formula ?: BoolFormula.const(false)
+            transitions[fromVertex] = formula ?: ABoolFormula.const(false)
         }
 
         val finalStates = equations
@@ -97,30 +97,30 @@ data class EquationalRepresentation(
     }
 
     private fun transformToEdgeFormula(
-        formula: BoolFormula<Variable>,
+        formula: ABoolFormula<Variable>,
         varToVertex: Map<Variable, Vertex>,
         fromVertex: Vertex,
         symbol: ERegexp.Symbol
-    ): BoolFormula<Edge> {
+    ): ABoolFormula<Edge> {
         return when (formula) {
-            is BoolFormula.Var -> {
+            is ABoolFormula.Var -> {
                 val toVertex = varToVertex[formula.value]
                     ?: error("Vertex for variable ${formula.value} not found")
                 val edge = Edge(fromVertex, toVertex, symbol)
-                BoolFormula.Var(edge)
+                ABoolFormula.variable(edge)
             }
-            is BoolFormula.Const -> {
-                BoolFormula.Const(formula.value)
+            is ABoolFormula.Const -> {
+                ABoolFormula.Const(formula.value)
             }
-            is BoolFormula.And -> {
+            is ABoolFormula.And -> {
                 val left = transformToEdgeFormula(formula.left, varToVertex, fromVertex, symbol)
                 val right = transformToEdgeFormula(formula.right, varToVertex, fromVertex, symbol)
-                BoolFormula.and(left, right)
+                ABoolFormula.and(left, right)
             }
-            is BoolFormula.Or -> {
+            is ABoolFormula.Or -> {
                 val left = transformToEdgeFormula(formula.left, varToVertex, fromVertex, symbol)
                 val right = transformToEdgeFormula(formula.right, varToVertex, fromVertex, symbol)
-                BoolFormula.or(left, right)
+                ABoolFormula.or(left, right)
             }
         }
     }

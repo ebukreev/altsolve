@@ -1,12 +1,12 @@
 package dev.bukreev.altsolve.afa
 
 import dev.bukreev.altsolve.Alphabet
-import dev.bukreev.altsolve.BoolFormula
+import dev.bukreev.altsolve.ABoolFormula
 import dev.bukreev.altsolve.reg.toERegexp
 
 class AFABuilder(val alphabet: Set<Char>) {
     private val states = mutableSetOf<Vertex>()
-    private val transitions = mutableMapOf<Vertex, BoolFormula<Edge>>()
+    private val transitions = mutableMapOf<Vertex, ABoolFormula<Edge>>()
     private var initialState: Vertex? = null
     private val finalStates = mutableSetOf<Vertex>()
 
@@ -27,25 +27,25 @@ class AFABuilder(val alphabet: Set<Char>) {
         val (from, to) = vertices
         val edge = Edge(from, to, this.toERegexp())
         val current = transitions[from]
-        val variable = BoolFormula.Var(edge)
+        val variable = ABoolFormula.variable(edge)
         transitions[from] = when (current) {
             null -> variable
             else -> if (from.type == StateType.UNIVERSAL)
-                        BoolFormula.and(current, variable)
+                        ABoolFormula.and(current, variable)
                     else
-                        BoolFormula.or(current, variable)
+                        ABoolFormula.or(current, variable)
         }
     }
 
     operator fun String.invoke(vertex: Vertex, value: Boolean) {
         val current = transitions[vertex]
-        val const = BoolFormula.Const<Edge>(value)
+        val const = ABoolFormula.Const<Edge>(value)
         transitions[vertex] = when (current) {
             null -> const
             else -> if (vertex.type == StateType.UNIVERSAL)
-                        BoolFormula.and(current, const)
+                        ABoolFormula.and(current, const)
                     else
-                        BoolFormula.or(current, const)
+                        ABoolFormula.or(current, const)
         }
     }
 

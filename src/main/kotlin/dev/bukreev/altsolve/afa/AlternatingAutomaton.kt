@@ -1,7 +1,7 @@
 package dev.bukreev.altsolve.afa
 
 import dev.bukreev.altsolve.Alphabet
-import dev.bukreev.altsolve.BoolFormula
+import dev.bukreev.altsolve.ABoolFormula
 import dev.bukreev.altsolve.reg.ERegexp
 
 enum class StateType { EXISTENTIAL, UNIVERSAL }
@@ -28,7 +28,7 @@ data class AlternatingAutomaton(
     val alphabet: Alphabet,
     val initialState: Vertex,
     val finalStates: Set<Vertex>,
-    val transitions: Map<Vertex, BoolFormula<Edge>>,
+    val transitions: Map<Vertex, ABoolFormula<Edge>>,
 ) {
     fun prettyPrint(): String {
         val sb = StringBuilder()

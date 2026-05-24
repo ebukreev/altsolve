@@ -249,11 +249,13 @@ class RegexpToAutomatonTest {
             val q0 = e("X0").start()
             val q1 = e("X1")
             val q2 = e("X2")
-            val q3 = e("X3").final()
+            val q3 = e("X3")
+            val q4 = e("X4").final()
 
             "a"(q0 to q1)
-            "b"(q1 to q2)
-            "c"(q2 to q3)
+            "a"(q1 to q2)
+            "b"(q1 to q3)
+            "c"(q3 to q4)
         }
 
         val eqr = regexp.toEqr(Alphabet('a', 'b', 'c'))
@@ -288,13 +290,16 @@ class RegexpToAutomatonTest {
 
         val automaton = afa {
             val q0 = e("X0").start()
-            val q1 = e("X1").final()
-            val q2 = e("X2")
+            val q1 = e("X1")
+            val q2 = e("X2").final()
+            val q3 = e("X3")
 
-            "a"(q0 to q0)
-            "b"(q0 to q1)
+            "a"(q0 to q1)
+            "b"(q0 to q2)
             "a"(q1 to q1)
+            "a"(q2 to q2)
             "b"(q1 to q2)
+            "b"(q2 to q3)
         }
 
         val eqr = regexp.toEqr()
@@ -326,24 +331,24 @@ class RegexpToAutomatonTest {
         }
     }
 
-    private fun assertFormulasEqual(expected: BoolFormula<Edge>, actual: BoolFormula<Edge>) {
+    private fun assertFormulasEqual(expected: ABoolFormula<Edge>, actual: ABoolFormula<Edge>) {
         when (expected) {
-            is BoolFormula.Const if actual is BoolFormula.Const -> {
+            is ABoolFormula.Const if actual is ABoolFormula.Const -> {
                 assertEquals(expected.value, actual.value)
             }
 
-            is BoolFormula.Var if actual is BoolFormula.Var -> {
+            is ABoolFormula.Var if actual is ABoolFormula.Var -> {
                 assertEquals(expected.value.to.id, actual.value.to.id)
                 assertEquals(expected.value.from.id, actual.value.from.id)
                 assertEquals(expected.value.expression.toString(), actual.value.expression.toString())
             }
 
-            is BoolFormula.And if actual is BoolFormula.And -> {
+            is ABoolFormula.And if actual is ABoolFormula.And -> {
                 assertFormulasEqual(expected.left, actual.left)
                 assertFormulasEqual(expected.right, actual.right)
             }
 
-            is BoolFormula.Or if actual is BoolFormula.Or -> {
+            is ABoolFormula.Or if actual is ABoolFormula.Or -> {
                 val expectedEdges = collectEdges(expected)
                 val actualEdges = collectEdges(actual)
                 assertEquals(expectedEdges, actualEdges)
@@ -353,20 +358,20 @@ class RegexpToAutomatonTest {
         }
     }
 
-    private fun collectEdges(formula: BoolFormula<Edge>): Set<Edge> {
+    private fun collectEdges(formula: ABoolFormula<Edge>): Set<Edge> {
         val edges = mutableSetOf<Edge>()
-        fun collect(f: BoolFormula<Edge>) {
+        fun collect(f: ABoolFormula<Edge>) {
             when (f) {
-                is BoolFormula.Var -> edges.add(f.value)
-                is BoolFormula.And -> {
+                is ABoolFormula.Var -> edges.add(f.value)
+                is ABoolFormula.And -> {
                     collect(f.left)
                     collect(f.right)
                 }
-                is BoolFormula.Or -> {
+                is ABoolFormula.Or -> {
                     collect(f.left)
                     collect(f.right)
                 }
-                is BoolFormula.Const -> {}
+                is ABoolFormula.Const -> {}
             }
         }
         collect(formula)

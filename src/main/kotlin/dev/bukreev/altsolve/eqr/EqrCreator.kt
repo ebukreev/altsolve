@@ -1,8 +1,8 @@
 package dev.bukreev.altsolve.eqr
 
 import dev.bukreev.altsolve.Alphabet
-import dev.bukreev.altsolve.BoolFormula
-import dev.bukreev.altsolve.BoolFormula.*
+import dev.bukreev.altsolve.ABoolFormula
+import dev.bukreev.altsolve.ABoolFormula.*
 import dev.bukreev.altsolve.afa.StateType
 import dev.bukreev.altsolve.reg.DerivativeBuilder
 import dev.bukreev.altsolve.reg.ERegexp
@@ -12,7 +12,7 @@ class EqrCreator(private val alphabet: Alphabet) {
 
     private val alphabetSymbols = alphabet.symbols.map { ERegexp.symbol(it) }
     private val equations = mutableMapOf<ERegexp, Equation>()
-    private val vars = mutableMapOf<ERegexp, BoolFormula<Variable>>()
+    private val vars = mutableMapOf<ERegexp, ABoolFormula<Variable>>()
     private var counter = 0
 
     fun create(regexp: ERegexp): EquationalRepresentation {
@@ -24,16 +24,16 @@ class EqrCreator(private val alphabet: Alphabet) {
         )
     }
 
-    private fun buildEquation(regexp: ERegexp): BoolFormula<Variable> {
+    private fun buildEquation(regexp: ERegexp): ABoolFormula<Variable> {
         if (regexp == ERegexp.Zero && !equations.isEmpty()) return Const(false)
 
         vars[regexp]?.let { return it }
 
         val variable = Variable("X${counter++}")
-        vars[regexp] = Var(variable)
+        vars[regexp] = ABoolFormula.variable(variable)
 
         val containsEmpty = DerivativeBuilder.containsEmpty(regexp)
-        val transitions = mutableMapOf<ERegexp.Symbol, BoolFormula<Variable>>()
+        val transitions = mutableMapOf<ERegexp.Symbol, ABoolFormula<Variable>>()
 
         for (a in alphabetSymbols) {
             val formula = buildFormula(a, regexp)
@@ -50,15 +50,15 @@ class EqrCreator(private val alphabet: Alphabet) {
         )
         equations[regexp] = equation
 
-        return Var(variable)
+        return ABoolFormula.variable(variable)
     }
 
     private fun buildFormula(a: ERegexp.Symbol, regexp: ERegexp): BoolFormula<Variable> {
         return when (regexp) {
-            ERegexp.Zero, ERegexp.One -> BoolFormula.const(false)
+            ERegexp.Zero, ERegexp.One -> ABoolFormula.const(false)
             is ERegexp.Symbol -> {
                 val emptyState = buildEquation(ERegexp.One)
-                if (regexp == a) emptyState else BoolFormula.const(false)
+                if (regexp.char == a) emptyState else ABoolFormula.const(false)
             }
             is ERegexp.Plus -> {
                 val leftDeriv = DerivativeBuilder.getDerivative(a, regexp.left)
@@ -67,7 +67,7 @@ class EqrCreator(private val alphabet: Alphabet) {
                 val left = buildEquation(leftDeriv)
                 val right = buildEquation(rightDeriv)
 
-                BoolFormula.or(left, right)
+                ABoolFormula.or(left, right)
             }
             is ERegexp.Dot -> {
                 val result = mutableListOf<BoolFormula<Variable>>()

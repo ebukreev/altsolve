@@ -3,35 +3,36 @@ package dev.bukreev.altsolve
 import dev.bukreev.altsolve.reg.ERegexp
 import kotlin.toString
 
-sealed class BoolFormula<T> {
-    data class Var<T>(val value: T) : BoolFormula<T>() {
+sealed class ABoolFormula<T> {
+    data class Var<T>(val value: T, val isDual: Boolean) : ABoolFormula<T>() {
         override fun toString(): String {
-            return value.toString()
+            return if (isDual) "~$value" else value.toString()
         }
     }
 
-    data class Const<T>(val value: Boolean) : BoolFormula<T>() {
+    data class Const<T>(val value: Boolean) : ABoolFormula<T>() {
         override fun toString(): String {
-            return value.toString()
+            return if (value) "~0" else "0"
         }
     }
 
-    data class And<T>(val left: BoolFormula<T>, val right: BoolFormula<T>) : BoolFormula<T>() {
+    data class And<T>(val left: ABoolFormula<T>, val right: ABoolFormula<T>) : ABoolFormula<T>() {
         override fun toString(): String {
-            return "($left ∧ $right)"
+            return "($left & $right)"
         }
     }
 
-    data class Or<T>(val left: BoolFormula<T>, val right: BoolFormula<T>) : BoolFormula<T>() {
+    data class Or<T>(val left: ABoolFormula<T>, val right: ABoolFormula<T>) : ABoolFormula<T>() {
         override fun toString(): String {
-            return "($left ∨ $right)"
+            return "($left + $right)"
         }
     }
 
     companion object {
-        fun <T> variable(value: T) = Var(value)
+        fun <T> variable(value: T) = Var(value, false)
+        fun <T> dualVariable(value: T) = Var(value, true)
         fun <T> const(value: Boolean) = Const<T>(value)
-        fun <T> and(left: BoolFormula<T>, right: BoolFormula<T>): BoolFormula<T> {
+        fun <T> and(left: ABoolFormula<T>, right: ABoolFormula<T>): ABoolFormula<T> {
             return when {
                 left == Const<T>(false) || right == Const<T>(false) -> Const(false)
                 left == Const<T>(true) -> right
@@ -40,13 +41,21 @@ sealed class BoolFormula<T> {
                 else -> And(left, right)
             }
         }
-        fun <T> or(left: BoolFormula<T>, right: BoolFormula<T>): BoolFormula<T> {
+        fun <T> or(left: ABoolFormula<T>, right: ABoolFormula<T>): ABoolFormula<T> {
             return when {
                 left == Const<T>(true) || right == Const<T>(true) -> Const(true)
                 left == Const<T>(false) -> right
                 right == Const<T>(false) -> left
                 left is Var && left == right -> left
                 else -> Or(left, right)
+            }
+        }
+        fun <T> dual(formula: ABoolFormula<T>): ABoolFormula<T> {
+            return when(formula) {
+                is Const<T> -> Const(!formula.value)
+                is And<T> -> Or(dual(formula.left), dual(formula.right))
+                is Or<T> -> And(dual(formula.left), dual(formula.right))
+                is Var<T> -> Var(formula.value, !formula.isDual)
             }
         }
     }
