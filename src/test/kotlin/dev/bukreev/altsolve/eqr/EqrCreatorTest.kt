@@ -110,14 +110,12 @@ class EqrCreatorTest {
         val equation = eqRep.equations.first { it.variable.id == "X0" }
         assertFalse(equation.containsEmpty)
 
-        println(eqRep.toString())
-
         val symbolA = ERegexp.symbol('a')
         val symbolB = ERegexp.symbol('b')
 
-        assertFalse(equation.transitions.containsKey(symbolA))
+        assertTrue(equation.transitions.containsKey(symbolA))
 
-        assertFalse(equation.transitions.containsKey(symbolB))
+        assertTrue(equation.transitions.containsKey(symbolB))
     }
 
     @Test
@@ -257,7 +255,7 @@ class EqrCreatorTest {
         assertFalse(equation.containsEmpty)
 
         val symbolA = ERegexp.symbol('a')
-        assertFalse(equation.transitions.containsKey(symbolA))
+        assertTrue(equation.transitions.containsKey(symbolA))
     }
 
     @Test

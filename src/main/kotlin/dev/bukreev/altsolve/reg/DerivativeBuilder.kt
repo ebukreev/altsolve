@@ -1,31 +1,69 @@
 package dev.bukreev.altsolve.reg
 
 object DerivativeBuilder {
-    fun containsEmpty(re: ERegexp): Boolean = when (re) {
-        ERegexp.Zero -> false
+    fun containsEmpty(re: ERegexp): Boolean = when (val eps = epsilon(re)) {
         ERegexp.One -> true
-        is ERegexp.Symbol -> false
-        is ERegexp.Plus -> containsEmpty(re.left) || containsEmpty(re.right)
-        is ERegexp.Dot -> containsEmpty(re.left) && containsEmpty(re.right)
-        is ERegexp.Star -> true
-        is ERegexp.Dual -> TODO()
+        ERegexp.Zero, ERegexp.top -> false
+
+        else -> error("Unexpected epsilon value: $eps")
     }
 
-    fun getDerivative(a: ERegexp.Symbol, re: ERegexp): ERegexp {
-        if (a.isDual) TODO()
+    fun epsilon(re: ERegexp): ERegexp = when (re) {
+        ERegexp.Zero -> ERegexp.Zero
+        ERegexp.One -> ERegexp.One
+        is ERegexp.Symbol -> if (re.isDual) ERegexp.top else ERegexp.Zero
+        is ERegexp.Plus -> ERegexp.plus(epsilon(re.left), epsilon(re.right))
+        is ERegexp.Dot -> ERegexp.meet(epsilon(re.left), epsilon(re.right))
+        is ERegexp.Star -> ERegexp.One
+        is ERegexp.Dual -> ERegexp.dual(epsilon(re.expr))
+    }
 
-        return when (re) {
-            ERegexp.Zero -> ERegexp.Zero
-            ERegexp.One -> ERegexp.Zero
-            is ERegexp.Symbol -> if (re.char == a.char) ERegexp.One else ERegexp.Zero
-            is ERegexp.Plus -> ERegexp.plus(getDerivative(a, re.left), getDerivative(a, re.right))
-            is ERegexp.Dot -> {
-                val leftPart = ERegexp.dot(getDerivative(a, re.left), re.right)
-                val rightPart = if (containsEmpty(re.left)) getDerivative(a, re.right) else ERegexp.Zero
-                ERegexp.plus(leftPart, rightPart)
+    fun getDerivative(a: Char, re: ERegexp): ERegexp {
+        return getDerivative(a, ERegListForm.create(re))
+    }
+
+    fun getDerivative(a: Char, re: ERegListForm): ERegexp {
+        val list = re.list
+        if (list.isEmpty()) return ERegexp.Zero
+
+        val head = list.first()
+
+        if (list.size == 1) {
+            if (head is ERegexp.Symbol && head.char == a) {
+                return ERegexp.One
             }
-            is ERegexp.Star -> ERegexp.dot(getDerivative(a, re.expr), ERegexp.Star(re.expr))
-            is ERegexp.Dual -> TODO()
+
+            if (head is ERegexp.Star) {
+                return ERegexp.dot(getDerivative(a, ERegListForm.create(head.expr)), head)
+            }
+
+            if (head is ERegexp.Dual) {
+                return ERegexp.dual(getDerivative(a, ERegListForm.create(head.expr)))
+            }
+        }
+
+        val tail = ERegListForm(list.drop(1))
+        return when (head) {
+            ERegexp.Zero -> ERegexp.Zero
+
+            ERegexp.One -> getDerivative(a, tail)
+
+            is ERegexp.Symbol ->
+                if (head.char == a) tail.toRegexp()
+                else if (head.isDual) ERegexp.top
+                else ERegexp.Zero
+
+            is ERegexp.Plus -> ERegexp.plus(getDerivative(a, ERegListForm(listOf(head.left) + tail.list)),
+                getDerivative(a, ERegListForm(listOf(head.right) + tail.list)))
+
+            is ERegexp.Star -> ERegexp.plus(ERegexp.dot(
+                    ERegexp.dot(getDerivative(a, ERegListForm.create(head.expr)), head),
+                        tail.toRegexp()), getDerivative(a, tail))
+
+            is ERegexp.Dot -> getDerivative(a, ERegListForm(listOf(head.left, head.right) + tail.list))
+
+            is ERegexp.Dual -> ERegexp.dual(getDerivative(a, ERegListForm(listOf(head.expr) +
+                    ERegListForm.create(ERegexp.dual(tail.toRegexp())).list)))
         }
     }
 }

@@ -27,12 +27,25 @@ class AFABuilder(val alphabet: Set<Char>) {
         val (from, to) = vertices
         val edge = Edge(from, to, this.toERegexp())
         val current = transitions[from]
+        val variable = BoolFormula.Var(edge)
         transitions[from] = when (current) {
-            null -> BoolFormula.Var(edge)
+            null -> variable
             else -> if (from.type == StateType.UNIVERSAL)
-                        BoolFormula.and(current, BoolFormula.Var(edge))
+                        BoolFormula.and(current, variable)
                     else
-                        BoolFormula.or(current, BoolFormula.Var(edge))
+                        BoolFormula.or(current, variable)
+        }
+    }
+
+    operator fun String.invoke(vertex: Vertex, value: Boolean) {
+        val current = transitions[vertex]
+        val const = BoolFormula.Const<Edge>(value)
+        transitions[vertex] = when (current) {
+            null -> const
+            else -> if (vertex.type == StateType.UNIVERSAL)
+                        BoolFormula.and(current, const)
+                    else
+                        BoolFormula.or(current, const)
         }
     }
 
