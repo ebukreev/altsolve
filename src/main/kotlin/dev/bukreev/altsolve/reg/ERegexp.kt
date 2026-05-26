@@ -9,8 +9,8 @@ sealed class ERegexp {
         override fun toString() = "1"
     }
 
-    data class Symbol(val char: Char, val isDual: Boolean) : ERegexp() {
-        override fun toString() = if (isDual) "~$char" else char.toString()
+    data class Symbol(val char: Char) : ERegexp() {
+        override fun toString() = char.toString()
     }
 
     data class Plus(val left: ERegexp, val right: ERegexp) : ERegexp() {
@@ -33,7 +33,7 @@ sealed class ERegexp {
         override fun toString(): String {
             val exprString = expr.toString()
 
-            return if (expr == Zero || exprString.startsWith("(") && !exprString.endsWith("#"))
+            return if (expr == Zero || expr is Symbol || exprString.startsWith("(") && !exprString.endsWith("#"))
                 "~$exprString" else "~($exprString)"
         }
     }
@@ -41,8 +41,8 @@ sealed class ERegexp {
     companion object {
         val top = Dual(Zero)
 
-        fun symbol(c: Char) = Symbol(c, false)
-        fun dualSymbol(c: Char) = Symbol(c, true)
+        fun symbol(c: Char) = Symbol(c)
+        fun dualSymbol(c: Char) = Dual(Symbol(c))
         fun plus(e1: ERegexp, e2: ERegexp) = when {
             e1 is Zero -> e2
             e2 is Zero -> e1
@@ -74,7 +74,7 @@ sealed class ERegexp {
             else -> Dual(star(dual(e)))
         }
         fun dual(e: ERegexp): ERegexp = when (e) {
-            is Symbol -> Symbol(e.char, !e.isDual)
+            is Symbol -> Dual(Symbol(e.char))
             is Plus -> Dual(e)
             is Dot -> Dot(dual(e.left), dual(e.right))
             is Zero -> top

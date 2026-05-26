@@ -11,7 +11,7 @@ object DerivativeBuilder {
     fun epsilon(re: ERegexp): ERegexp = when (re) {
         ERegexp.Zero -> ERegexp.Zero
         ERegexp.One -> ERegexp.One
-        is ERegexp.Symbol -> if (re.isDual) ERegexp.top else ERegexp.Zero
+        is ERegexp.Symbol -> ERegexp.Zero
         is ERegexp.Plus -> ERegexp.plus(epsilon(re.left), epsilon(re.right))
         is ERegexp.Dot -> ERegexp.meet(epsilon(re.left), epsilon(re.right))
         is ERegexp.Star -> ERegexp.One
@@ -48,10 +48,7 @@ object DerivativeBuilder {
 
             ERegexp.One -> getDerivative(a, tail)
 
-            is ERegexp.Symbol ->
-                if (head.char == a) tail.toRegexp()
-                else if (head.isDual) ERegexp.top
-                else ERegexp.Zero
+            is ERegexp.Symbol -> if (head.char == a) tail.toRegexp() else ERegexp.Zero
 
             is ERegexp.Plus -> ERegexp.plus(getDerivative(a, ERegListForm(listOf(head.left) + tail.list)),
                 getDerivative(a, ERegListForm(listOf(head.right) + tail.list)))

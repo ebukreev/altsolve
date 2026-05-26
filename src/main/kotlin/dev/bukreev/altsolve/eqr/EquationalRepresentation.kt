@@ -36,7 +36,7 @@ data class Equation(
     ): Map<ERegexp.Symbol, ABoolFormula<Variable>> {
         val newTransitions = mutableMapOf<ERegexp.Symbol, ABoolFormula<Variable>>()
         for ((symbol, formula) in transitions) {
-            newTransitions[ERegexp.Symbol(symbol.char, !symbol.isDual)] = ABoolFormula.dual(formula)
+            newTransitions[symbol] = ABoolFormula.dual(formula)
         }
         return newTransitions
     }
@@ -45,7 +45,7 @@ data class Equation(
         val rhs = buildString {
             for ((a, formula) in transitions) {
                 if (isNotEmpty()) if (type == StateType.EXISTENTIAL) append(" + ") else append(" & ")
-                append("$a*$formula")
+                append("${if (type == StateType.EXISTENTIAL) a else "~$a"}*$formula")
             }
             if (containsEmpty) {
                 if (isNotEmpty()) if (type == StateType.EXISTENTIAL) append(" + ") else append(" & ")
@@ -82,7 +82,7 @@ data class EquationalRepresentation(
                     formula = varFormula,
                     varToVertex = varToVertex,
                     fromVertex = fromVertex,
-                    symbol = symbol
+                    symbol = if (equation.type == StateType.EXISTENTIAL) symbol else ERegexp.dual(symbol)
                 )
 
                 formula = when {
@@ -121,7 +121,7 @@ data class EquationalRepresentation(
         formula: ABoolFormula<Variable>,
         varToVertex: Map<Variable, Vertex>,
         fromVertex: Vertex,
-        symbol: ERegexp.Symbol
+        symbol: ERegexp
     ): ABoolFormula<Edge> {
         return when (formula) {
             is ABoolFormula.Var -> {
