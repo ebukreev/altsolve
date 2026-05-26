@@ -15,13 +15,14 @@ class EqrCreator(private val alphabet: Alphabet) {
     private val vars = mutableMapOf<ERegexp, ABoolFormula<Variable>>()
     private var counter = 0
 
-    fun create(regexp: ERegexp): EquationalRepresentation {
+    fun create(regexp: ERegexp, dualFreeForm: Boolean = false): EquationalRepresentation {
         val startVariable = buildEquation(regexp)
-        return EquationalRepresentation(
+        val eqr = EquationalRepresentation(
             alphabet = alphabet,
             equations = equations.values.toList(),
             startVariable = (startVariable as? Var)?.value ?: Variable("X0")
         )
+        return if (dualFreeForm) DualFreeFormCreator.create(eqr) else eqr
     }
 
     private fun buildEquation(regexp: ERegexp): ABoolFormula<Variable> {
@@ -89,11 +90,11 @@ class EqrCreator(private val alphabet: Alphabet) {
     }
 }
 
-fun String.toEqr(alphabet: Alphabet = Alphabet()): EquationalRepresentation {
+fun String.toEqr(alphabet: Alphabet = Alphabet(), dualFreeForm: Boolean = false): EquationalRepresentation {
     val regexp = this.toERegexp()
-    return regexp.toEqr(alphabet)
+    return regexp.toEqr(alphabet, dualFreeForm)
 }
 
-fun ERegexp.toEqr(alphabet: Alphabet = Alphabet()): EquationalRepresentation {
-    return EqrCreator(alphabet).create(this)
+fun ERegexp.toEqr(alphabet: Alphabet = Alphabet(), dualFreeForm: Boolean = false): EquationalRepresentation {
+    return EqrCreator(alphabet).create(this, dualFreeForm)
 }
