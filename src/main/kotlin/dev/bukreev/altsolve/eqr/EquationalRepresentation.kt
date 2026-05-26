@@ -21,6 +21,26 @@ data class Equation(
     val containsEmpty: Boolean,
     val transitions: Map<ERegexp.Symbol, ABoolFormula<Variable>>
 ) {
+    fun dual(): Equation {
+        return Equation(
+            if (type == StateType.EXISTENTIAL)
+                StateType.UNIVERSAL else StateType.EXISTENTIAL,
+            variable,
+            containsEmpty,
+            dualizeTransitions(transitions)
+        )
+    }
+
+    private fun dualizeTransitions(
+        transitions: Map<ERegexp.Symbol, ABoolFormula<Variable>>
+    ): Map<ERegexp.Symbol, ABoolFormula<Variable>> {
+        val newTransitions = mutableMapOf<ERegexp.Symbol, ABoolFormula<Variable>>()
+        for ((symbol, formula) in transitions) {
+            newTransitions[ERegexp.Symbol(symbol.char, !symbol.isDual)] = ABoolFormula.dual(formula)
+        }
+        return newTransitions
+    }
+
     override fun toString(): String {
         val rhs = buildString {
             for ((a, formula) in transitions) {
@@ -31,7 +51,8 @@ data class Equation(
                 if (isNotEmpty()) if (type == StateType.EXISTENTIAL) append(" + ") else append(" & ")
                 append("1")
             }
-            if (transitions.isEmpty() && !containsEmpty) append("0")
+            if (transitions.isEmpty() && !containsEmpty)
+                if (type == StateType.EXISTENTIAL) append("0") else append("~0")
         }
         return "$variable = $rhs"
     }
