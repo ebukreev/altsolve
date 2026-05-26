@@ -126,7 +126,7 @@ class DerivativeBuilderTest {
     }
 
     @Test
-    fun `test derivative of a*b`() {
+    fun `test derivative of ab`() {
         val regexp = ERegexp.dot(ERegexp.symbol('a'), ERegexp.symbol('b'))
         val listForm = ERegListForm.create(regexp)
         val deriv = DerivativeBuilder.getDerivative('a', listForm)
@@ -135,7 +135,7 @@ class DerivativeBuilderTest {
     }
 
     @Test
-    fun `test derivative of a*b*c with matching first`() {
+    fun `test derivative of abc with matching first`() {
         val regexp = ERegexp.dot(
             ERegexp.dot(ERegexp.symbol('a'), ERegexp.symbol('b')),
             ERegexp.symbol('c')
@@ -148,7 +148,7 @@ class DerivativeBuilderTest {
     }
 
     @Test
-    fun `test derivative of a*b*c with non-matching first`() {
+    fun `test derivative of abc with non-matching first`() {
         val regexp = ERegexp.dot(
             ERegexp.dot(ERegexp.symbol('a'), ERegexp.symbol('b')),
             ERegexp.symbol('c')
@@ -286,7 +286,7 @@ class DerivativeBuilderTest {
     )
 
     @Test
-    fun `test multiple derivatives on a*b`() {
+    fun `test multiple derivatives on ab`() {
         val regexp = ERegexp.dot(ERegexp.symbol('a'), ERegexp.symbol('b'))
         var listForm = ERegListForm.create(regexp)
 
@@ -298,7 +298,7 @@ class DerivativeBuilderTest {
     }
 
     @Test
-    fun `test multiple derivatives on a*`() {
+    fun `test multiple derivatives on a`() {
         val regexp = ERegexp.star(ERegexp.symbol('a'))
         var current = ERegListForm.create(regexp)
 
@@ -310,7 +310,7 @@ class DerivativeBuilderTest {
     }
 
     @Test
-    fun `test derivative chain on a*b*c`() {
+    fun `test derivative chain on abc`() {
         val regexp = "a*b*c".toERegexp()
         var listForm = ERegListForm.create(regexp)
 

@@ -159,7 +159,7 @@ class RegexpToAutomatonTest {
     }
 
     @Test
-    fun `1*a (epsilon dot a)`() {
+    fun `1a (epsilon dot a)`() {
         val regexp = "1*a"
 
         val automaton = afa('a') {
@@ -176,7 +176,7 @@ class RegexpToAutomatonTest {
     }
 
     @Test
-    fun `a*1 (a dot epsilon)`() {
+    fun `a1 (a dot epsilon)`() {
         val regexp = "a*1"
 
         val automaton = afa('a') {
@@ -242,7 +242,7 @@ class RegexpToAutomatonTest {
     }
 
     @Test
-    fun `a*b*c`() {
+    fun `abc`() {
         val regexp = "a*b*c"
 
         val automaton = afa('a', 'b', 'c') {
@@ -265,7 +265,7 @@ class RegexpToAutomatonTest {
     }
 
     @Test
-    fun `(a+b)*c`() {
+    fun `(a+b)c`() {
         val regexp = "(a+b)*c"
 
         val automaton = afa('a', 'b', 'c') {
@@ -285,7 +285,7 @@ class RegexpToAutomatonTest {
     }
 
     @Test
-    fun `a*ba*`() {
+    fun `aba`() {
         val regexp = "a#*b*a#"
 
         val automaton = afa {
